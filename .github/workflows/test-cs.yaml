@@ -1,0 +1,11 @@
+name: Ma première action
+
+on: [push]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Afficher les fichiers
+        run: ls
