@@ -1,0 +1,57 @@
+
+name: Check Tree
+
+on:
+  pull_request:
+    branches:
+      - master
+
+jobs:
+  check-tree:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Verifier les dossiers
+        run: |
+          for dir in site site/img site/css site/js src; do
+            if [ ! -d "$dir" ]; then
+              echo "Erreur : dossier $dir manquant"
+              exit 1
+            fi
+          done
+          echo "Tous les dossiers existent."
+
+      - name: Verifier les extensions
+        run: |
+          python3 <<'PY'
+          from pathlib import Path
+          import sys
+
+          rules = {
+              "site": {".html", ".php"},
+              "site/img": {".png", ".jpg"},
+              "site/css": {".css"},
+              "site/js": {".js"}
+          }
+
+          errors = []
+
+          for folder, extensions in rules.items():
+              path = Path(folder)
+
+              files = path.iterdir() if folder == "site" else path.rglob("*")
+
+              for file in files:
+                  if file.is_file() and file.suffix.lower() not in extensions:
+                      errors.append(f"Extension interdite : {file}")
+
+          if errors:
+              for error in errors:
+                  print(error)
+              sys.exit(1)
+
+          print("Toutes les extensions sont correctes.")
+          PY
